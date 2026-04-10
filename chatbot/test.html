@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Chatbot</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        background: #f4f4f4;
+        text-align: center;
+      }
+
+      #chat {
+        width: 400px;
+        height: 350px;
+        margin: 20px auto;
+        padding: 10px;
+        border: 1px solid #ccc;
+        background: white;
+        overflow-y: auto;
+        border-radius: 10px;
+      }
+
+      .message {
+        margin: 10px;
+        padding: 8px;
+        border-radius: 8px;
+      }
+
+      .user {
+        background: #d1e7dd;
+        text-align: right;
+      }
+
+      .bot {
+        background: #e2e3e5;
+        text-align: left;
+      }
+
+      #input {
+        width: 250px;
+        padding: 10px;
+      }
+
+      #send {
+        padding: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>Simple Chatbot</h2>
+
+    <div id="chat">
+      <div class="message bot">Bot: Hello! 👋</div>
+    </div>
+
+    <input
+      type="text"
+      id="input"
+      placeholder="Type a message..."
+      onkeypress="if (event.key === 'Enter') sendMessage();"
+    />
+
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+      function sendMessage() {
+        const input = document.getElementById("input");
+        const chat = document.getElementById("chat");
+        const text = input.value.trim();
+
+        if (text === "") return;
+
+        // user message
+        const userMsg = document.createElement("div");
+        userMsg.className = "message user";
+        userMsg.innerText = text;
+        chat.appendChild(userMsg);
+
+        input.value = "";
+
+        // send to backend
+        fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ message: text }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            const botMsg = document.createElement("div");
+            botMsg.className = "message bot";
+            botMsg.innerText = data.response;
+            chat.appendChild(botMsg);
+
+            chat.scrollTop = chat.scrollHeight;
+          })
+          .catch((err) => {
+            console.log("Error:", err);
+          });
+      }
+    </script>
+  </body>
+</html>
